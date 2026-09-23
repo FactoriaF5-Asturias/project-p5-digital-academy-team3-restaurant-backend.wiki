@@ -1,7 +1,6 @@
 # Índice Docker
 
  - [Arranque de entorno](#arranque-de-entorno)
- - [Properties](#ficheros-properties)
  - [Arranque automático de Docker en Spring](#arranque-automático-contenedor)
  - [TestContainers](#testcontainers)
 
@@ -40,22 +39,6 @@ Sin permanencia de datos, todos los datos "volátiles" serán borrados al cerrar
 docker compose down -v  #Cierra y elimina toda la metadata, te saldrán los 3 servicios cerrados
 ```
 Usa el que mas te convenga.
-
-## Ficheros-properties
-
-Ahora tenemos 3 ficheros properties. **¿Por que?**
-
-Antes trabajabamos con un applicaction.properties global que contenía todo. Que pasa con esto, que un proyecto cuando está en estado de desarrollo vas a trabajar con unas cosas, y en producción con otras, por es hemos implementado:
-
-- application.properties - Fichero con la configuración global
-- application-dev.properties - Fichero con la configuración específica para desarrollo
-- application-prod.properties - Fichero con la configuración específica para producción.
-
-Para que el proyecto utilice application-dev.properties:
-Hay que añadir a la aplicación en: `.vscode\launch.json`
-```java
-"args": "--spring.profiles.active=dev"
-```
 
 ## Arranque-automático-contenedor
 
