@@ -52,23 +52,8 @@ Opcionales:
 
 En Docker (`docker compose --profile app up`) estas variables se pasan solas desde el `.env`. Ver [Docker](Docker#backend-en-docker).
 
-### 2. De dónde sale la clave
 
-En el panel de Supabase: **Project Settings → API Keys**.
-
-| Clave | ¿Sirve? |
-|---|---|
-| `sb_secret_...` (pestaña *API Keys*, sección *Secret keys*) | ✅ La que usamos |
-| `service_role` (pestaña *Legacy API Keys*, un `eyJ...` largo con dos puntos) | ✅ También funciona |
-| `sb_publishable_...` o `anon` | ❌ No puede escribir en un bucket privado |
-| `sbp_...` (personal access token de la cuenta) | ❌ Es para la CLI y da acceso a todos los proyectos de esa cuenta |
-| `access_token` de un enlace de invitación o de login | ❌ Es la sesión de un usuario: caduca en 1 hora |
-
-La clave secreta da acceso total al proyecto: **solo en el `.env`, nunca en git, ni en el chat, ni en el frontend**.
-
-Para ver las claves hay que ser miembro del proyecto en el panel (**Organization → Team → Invite member**). Invitar a alguien desde *Authentication → Users* no sirve: eso lo da de alta como usuario de la app, no como miembro del equipo.
-
-### 3. El bucket
+### 2. El bucket
 
 `sales-reports`, **privado** y limitado a `application/pdf`. Ya está creado en el proyecto. Si hubiera que recrearlo: **Storage → New bucket**, nombre `sales-reports`, con *Public bucket* desactivado.
 
