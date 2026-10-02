@@ -59,7 +59,32 @@ El bucket `images` (público) es otro, el de las imágenes de producto.
 
 ## Comprobar que funciona
 
-Al arrancar el backend con las variables puestas no se ve nada especial: la tarea espera a las 00:05. Para probarla sin esperar, añade temporalmente esta línea al `.env` y arranca el backend como siempre (VS Code o Docker):
+Al arrancar el backend con las variables puestas no se ve nada especial: la tarea espera a las 00:05.
+
+### Subirlo a mano (lo más rápido, y lo que usamos en la demo)
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/invoices/report/archive?date=2026-10-05"
+```
+
+Sin `date` sube el de ayer. Respuesta:
+
+```json
+{"date":"2026-10-05","path":"daily/sales-report-2026-10-05.pdf"}
+```
+
+| Código | Significa |
+|---|---|
+| 200 | Subido. Aparece en **Storage → sales-reports → daily** |
+| 400 | La fecha no tiene el formato `AAAA-MM-DD` |
+| 502 | Supabase ha rechazado la subida (clave mala, bucket inexistente...) |
+| 503 | Faltan `SUPABASE_URL` o `SUPABASE_SERVICE_KEY` en el `.env` |
+
+Solo está abierto con el perfil `dev`. Con la seguridad de roles será solo para ADMIN.
+
+### Probar la tarea programada
+
+Para ver la tarea nocturna funcionando sin esperar, añade temporalmente esta línea al `.env` y arranca el backend como siempre (VS Code o Docker):
 
 ```text
 SALES_REPORT_ARCHIVE_CRON=*/15 * * * * *
