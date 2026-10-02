@@ -3,6 +3,7 @@
  - [Arranque de entorno](#arranque-de-entorno)
  - [Arranque automático de Docker en Spring](#arranque-automático-contenedor)
  - [TestContainers](#testcontainers)
+ - [Backend en Docker (Dockerfile)](#backend-en-docker)
 
 
 ## Arranque-de-entorno
@@ -111,3 +112,56 @@ class ClaseDeEjemploTest extends IntegrationTest {
 **IMPORTANTE:** No todos los test deben utilizar este servicio. Razona si lo necesitas o no para no añadir carga innecesaria al proceso.
 
 
+## Backend-en-Docker
+
+Además de PostgreSQL, el backend se puede ejecutar en Docker. Sirve para arrancar el proyecto entero sin Java instalado (por ejemplo, el día de la presentación) con un solo comando.
+
+### Ficheros
+
+| Fichero | Qué hace |
+|---|---|
+| `Dockerfile` | Construye la imagen de la API |
+| `.dockerignore` | Deja fuera de la imagen `target/`, `.env`, `.git`, `.claude`, `docs/` y los `.md` |
+| `docker-compose.yaml` | Levanta PostgreSQL y, si se pide, la API |
+| `.env.example` | Plantilla del `.env` con las variables necesarias |
+
+### Cómo está hecho el Dockerfile
+
+Tiene dos etapas:
+
+1. **build** (`eclipse-temurin:21-jdk`): descarga las dependencias con `./mvnw dependency:go-offline` y compila el jar con `./mvnw package -DskipTests`. Las dependencias se copian antes que `src/`, así que Docker las reutiliza de la caché mientras no cambie el `pom.xml`.
+2. **Imagen final** (`eclipse-temurin:21-jre`): copia solo el jar y lo arranca con `java -jar app.jar`. No lleva Maven ni el código fuente, y se ejecuta con el usuario `giacobello`, no como root.
+
+Los tests no se pasan al construir la imagen porque necesitan Docker (Testcontainers). Se pasan antes con `./mvnw clean verify`.
+
+### El servicio `app` del docker-compose
+
+| Servicio | Contenedor | Puerto | Cuándo arranca |
+|---|---|---|---|
+| `postgres` | `giacobello-postgres` | 5432 | Siempre |
+| `app` | `giacobello-app` | 8080 | Solo con `--profile app` |
+
+`app` está detrás del perfil `app` para no cambiar el flujo de trabajo de arriba: `docker compose up -d` sigue levantando solo la base de datos y la API se arranca desde VS Code. Con el perfil, Compose construye la imagen y espera a que PostgreSQL esté `healthy` antes de arrancar la API.
+
+Variables que recibe `app` (salen del `.env`):
+
+| Variable | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | La del `.env`, o `dev` si no está |
+| `SPRING_DATASOURCE_URL` y `DATABASE_URL` | `jdbc:postgresql://postgres:5432/giacobello` (`postgres` es el nombre del servicio dentro de la red de Compose, no `localhost`) |
+| `DATABASE_USERNAME` y `DATABASE_PASSWORD` | Las del `.env` |
+| `TZ` | `Europe/Madrid`, para que pedidos y facturas guarden la hora de España |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_REPORTS_BUCKET`, `SALES_REPORT_ARCHIVE_CRON` | Para el resumen de ventas automático en Supabase. Vacías, esa tarea no se activa |
+
+### Comandos
+
+```bash
+cp .env.example .env                          # la primera vez, y rellenar las credenciales
+docker compose --profile app up -d --build    # PostgreSQL + API, reconstruyendo la imagen
+docker compose --profile app logs -f app      # ver los logs de la API
+docker compose --profile app down             # parar todo (mantiene los datos)
+```
+
+La API queda en `http://localhost:8080/api/v1` y Swagger en `http://localhost:8080/swagger-ui/index.html`.
+
+**NOTA:** `--build` hace falta cada vez que cambia el código; sin él, Compose reutiliza la imagen anterior. Y antes de levantar la API en Docker para la que tengas arrancada en VS Code, porque las dos usan el puerto 8080.
