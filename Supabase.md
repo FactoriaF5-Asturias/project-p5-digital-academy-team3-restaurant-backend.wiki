@@ -5,7 +5,6 @@
  - [Configuración](#configuración)
  - [Comprobar que funciona](#comprobar-que-funciona)
  - [Limitaciones](#limitaciones)
- - [Problemas que nos hemos encontrado](#problemas-que-nos-hemos-encontrado)
 
 ## Qué hace
 
@@ -51,7 +50,6 @@ Opcionales:
 **IMPORTANTE:** si rellenas `SUPABASE_URL` pero dejas vacía `SUPABASE_SERVICE_KEY`, el backend no arranca. Rellena las dos o ninguna.
 
 En Docker (`docker compose --profile app up`) estas variables se pasan solas desde el `.env`. Ver [Docker](Docker#backend-en-docker).
-
 
 ### 2. El bucket
 
