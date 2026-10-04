@@ -6,7 +6,7 @@
  - [Backend en Docker (Dockerfile)](#backend-en-docker)
 
 
-## Arranque-de-entorno
+## Arranque de entorno
 
 1. Iniciamos docker desktop
 2. Ejecutamos Run Java desde el fichero de arranque
