@@ -1,9 +1,7 @@
-# # Endpoints
+Endpoints
 
-La API usa el prefijo `/api/v1` (configurado mediante `api-endpoint`). Los
-códigos de error indicados son los que puede producir la implementación; los
-errores de validación de Spring pueden tener un cuerpo distinto de los errores
-de dominio descritos más abajo.
+La API de **Giacobello** usa el prefijo `/api/v1`, configurado en la propiedad `api-endpoint`.  
+En esta documentación se indican las respuestas más habituales de cada endpoint. Algunas respuestas de error las genera nuestro código y otras las genera Spring automáticamente, por ejemplo cuando faltan campos obligatorios en el body. Por eso el formato del JSON de error puede cambiar según el caso.
 
 ## Rutas implementadas
 
@@ -35,7 +33,9 @@ de dominio descritos más abajo.
 | GET    | `/api/v1/orders/{id}/invoice`      | `KITCHEN`, `ADMIN` | ID de pedido                                                      | `200`: invoice en JSON                                        | `400`, `401`, `403`, `404` |
 | GET    | `/api/v1/invoices`                 | `ADMIN`          | —                                                                  | `200`: lista de invoices en JSON; `[]` si está vacía          | `401`, `403`              |
 
-## Autenticación y autorización
+## Probar peticiones de endpoints con Postman
+
+### Probar autenticación
 
 #### POST /api/v1/auth/token
 
@@ -102,26 +102,27 @@ nueva contraseña no cumple la validación o es igual a la anterior, responde
 **400 Bad Request**. Si la cuenta ya no tiene pendiente el cambio inicial,
 responde **409 Conflict** y debe iniciar sesión en `POST /api/v1/auth/token`.
 
-## Formatos de petición
+### Probar peticiones de pedidos
 
-### Productos y categorías
+#### POST /api/v1/orders
 
-Las peticiones POST/PUT de productos usan `name`, `description`, `categoryId`,
-`price`, `imageUrl` y `status`. `name` es obligatorio y admite hasta 100
-caracteres; `categoryId` y `status` son obligatorios, y `price` debe ser mayor
-que cero. `description` e `imageUrl` son opcionales. En JSON la propiedad se
-escribe `imageUrl` (no `imageURL`).
+Para probar conexion y peticion a `POST /api/v1/orders`
 
-Las peticiones POST/PUT de categorías reciben `name`, obligatorio, no vacío y
-con un máximo de 50 caracteres.
+1. Introducir este comando en terminal bash
 
-### Crear un pedido
+```bash
+mvn spring-boot:run \
+  -Dspring-boot.run.profiles=local \
+  -Dspring-boot.run.jvmArguments="-DDATABASE_USERNAME=postgres -DDATABASE_PASSWORD=postgres"
+```
 
-`POST /api/v1/orders` acepta `DINE IN` con `CASH` en esta versión. La tablet debe
-existir, `items` debe contener al menos un elemento y no se puede repetir un
-producto (se debe aumentar su cantidad):
+2. Comprobar que el header de peticion contiene:
 
-```json
+Content-Type: application/json
+
+3. Enviar el body con los siguientes datos:
+
+```
 {
   "tabletId": 2,
   "orderTypeName": "DINE IN",
@@ -139,62 +140,115 @@ producto (se debe aumentar su cantidad):
 }
 ```
 
-`productId` y `quantity` deben ser positivos. Un producto inexistente da
-`400 Bad Request`; uno desactivado da `409 Conflict`. Los precios y subtotales
-se calculan en el backend. La creación del pedido, sus líneas y su invoice se
-realiza dentro de la misma transacción.
+4. Respuesta tiene quer ser: 201 ok, significa que el order ha sido creado. Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
 
-### Actualizar el estado de un pedido
+#### PUT /api/v1/orders/{id}/status
 
-`PUT /api/v1/orders/{id}/status` recibe:
+1. Insertar id del pedido del que hay qie cambiar el status.
+2. Enviar el body con los siguientes datos y eligiendo raw ->JSON:
 
-```json
+```
 {
   "statusName": "ACCEPTED"
 }
 ```
 
-Se admiten `PENDING`, `CANCELLED`, `ACCEPTED`, `COMPLETED`, `DELAYED` e
-`IN PROGRESS` (se normalizan espacios exteriores y mayúsculas/minúsculas).
-`CANCELLED` solo se puede asignar mientras el estado actual sea `PENDING`.
+3. Resultado esperado: 200 OK y el pedido con statusName: "ACCEPTED". Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
 
-## Errores y excepciones
+### Probar peticiones de facturas
 
-- `GlobalExceptionHandler` convierte las excepciones de productos y categorías
-  en `ApiErrorResponse` con los campos `status`, `error`, `message` y `timestamp`.
-  Incluye producto/categoría no encontrados (`404`), nombres duplicados (`409`)
-  y eliminación de categorías con productos (`409`).
-- Las operaciones de pedidos, autenticación e invoices usan principalmente
-  `ResponseStatusException`; Spring conserva el código HTTP, pero no se garantiza
-  el mismo cuerpo `ApiErrorResponse`.
-- Los errores de validación (`@Valid`), los IDs que no se pueden convertir y las
-  excepciones no previstas tampoco están normalizados por un manejador global.
-  Los fallos inesperados pueden responder `500`.
-- En particular, `GET /api/v1/tablets/{id}` usa `orElseThrow()` sin traducir el
-  caso de ID inexistente a `404`; actualmente cae en el tratamiento genérico de
-  excepciones.
+Las rutas actuales usan el prefijo `/api/v1`. Estos endpoints devuelven datos
+JSON, no PDF. Para probar sin autenticación la factura de un pedido, arrancar
+con el perfil `local`.
 
-## Comportamiento de productos, pedidos e invoices
+#### GET /api/invoices
 
-- `GET /api/v1/products` solo devuelve productos activos. El DELETE de producto
-  es un soft delete: conserva la fila y cambia `status` a `false`.
-- No existe un endpoint HTTP para borrar pedidos. Si se elimina un pedido
-  directamente mediante SQL, `ON DELETE CASCADE` borra sus líneas y su invoice;
-  estas claves foráneas se definen en las migraciones `V11__create_order_items`
-  y `V12__create_invoices`. Los productos no se eliminan.
-- La invoice se consulta usando el ID del pedido, no el ID de la invoice. Si el
-  pedido no tiene una invoice asociada, `GET /api/v1/orders/{id}/invoice`
-  responde `404`, no una lista vacía. El endpoint devuelve un objeto JSON, no un
-  PDF.
-- `GET /api/v1/invoices` sí devuelve una lista y responde `200` con `[]` cuando
-  no hay registros.
-- `createdAt` e `issuedAt` se serializan con el formato
-  `yyyy-MM-dd'T'HH:mm:ss`.
+Para probar conexión y petición a `GET /api/v1/invoices`:
 
-## Rutas no implementadas
+1. En Postman seleccionar
+   método **GET**, **No Auth** y esta URL:
 
-No se encontraron controladores/rutas para crear intents de pago de Stripe ni
-para actualizaciones WebSocket de pedidos. Tampoco existe el endpoint
-`PUT /api/v1/orders/{id}/pay`; su mención en la configuración de seguridad no
-implica que haya una operación HTTP implementada. La única ruta HTTP relacionada
-con métodos de pago es `GET /api/v1/paymentmethod`.
+```text
+http://localhost:8080/api/v1/invoices
+```
+
+2. No enviar body, se queda en vacio. 
+
+3. La respuesta tiene que ser **200 OK** con una lista de facturas.
+   Estos datos son un ejemplo:
+
+```json
+[
+  {
+    "id": 3,
+    "orderId": 5,
+    "invoiceNumber": "TEST-5",
+    "totalAmount": 25.0,
+    "issuedAt": "2026-09-16T12:00:00"
+  }
+]
+```
+
+Si no hay facturas, devuelve **200 OK** con `[]`. El listado actualmente permite
+acceso sin autenticación también sin el perfil `local`.
+
+#### GET /api/orders/{id}/invoice
+
+Para probar conexión y petición a `GET /api/v1/orders/{id}/invoice`:
+
+1. Consultar primero `GET /api/v1/invoices` y copiar el **orderId** de una factura.
+   En Postman seleccionar método **GET**, **No Auth** y sustituir `5` por ese ID:
+
+```text
+http://localhost:8080/api/v1/orders/5/invoice
+```
+
+2. No enviar body, se queda en vacio. 
+
+3. La respuesta tiene que ser **200 OK** con `[]` si existe la factura o **404** si no existe(de momento es asi y es correcto ya que no tenemos facturas). Estos datos son un ejemplo:
+
+```json
+{
+  "id": 3,
+  "orderId": 5,
+  "invoiceNumber": "TEST-5",
+  "totalAmount": 25.0,
+  "issuedAt": "2026-09-16T12:00:00"
+}
+```
+
+La URL usa el ID del pedido (`5`), no el ID de la factura (`3`).
+Si el pedido no existe o no tiene factura, devuelve **404 Not Found**.
+Al crear un pedido válido mediante `POST /api/v1/orders`, el backend crea de
+forma atómica la factura asociada en `invoices`, con el total del pedido y su
+fecha de emisión. Por tanto, el `orderId` devuelto por el POST se puede usar
+directamente en este endpoint.
+
+4. Si aparece **403**, comprobar que el perfil `local` está activo y la ruta está
+   permitida en `SecurityConfig`. Si aparece **404** en el listado, revisar la URL
+   y reiniciar el backend después de los cambios. Si no conecta, comprobar que
+   el backend está arrancado en el puerto `8080`.
+
+## Errores Más Comunes
+
+| Código | Nombre | Qué significa | Ejemplo en nuestra API |
+| --- | --- | --- | --- |
+| `400` | `Bad Request` | La petición está mal formada o faltan datos obligatorios. El backend entiende la ruta, pero el body o los parámetros no son válidos. | Enviar un producto sin `name`, un precio negativo o un pedido sin `items`. |
+| `401` | `Unauthorized` | No estás autenticado. Puede faltar el token, el token puede estar mal escrito, caducado o las credenciales del login son incorrectas. | Hacer `GET /orders` sin `Authorization: Bearer <token>` o hacer login con contraseña incorrecta. |
+| `403` | `Forbidden` | Estás autenticado, pero tu rol no tiene permisos para esa acción. | Entrar con usuario `KITCHEN` e intentar crear un producto, que solo puede hacer `ADMIN`. |
+| `404` | `Not Found` | El recurso solicitado no existe. La ruta puede existir, pero el ID no corresponde a ningún registro. | Buscar `GET /products/9999` si no existe ese producto. |
+| `409` | `Conflict` | La petición está bien escrita, pero choca con una regla de negocio. | Nombre de producto duplicado, categoría con productos asociados, producto desactivado en un pedido o contraseña inicial pendiente. |
+| `500` | `Internal Server Error` | Error inesperado del backend. Normalmente significa que algo no está controlado todavía en el código. | Error de servidor, configuración incorrecta o excepción no manejada. |
+
+### Documentación API
+
+Se puede consultar la lista completa de los endpoins en los siguientes enlaces:
+
+**Documentación API**
+http://localhost:8080/swagger-ui/index.html
+
+**JSON**
+http://localhost:8080/v3/api-docs
+
+**NOTA:** Para visualizar estos datos el servicio backend debe estar activo
+
