@@ -240,15 +240,15 @@ directamente en este endpoint.
 | `409` | `Conflict` | La petición está bien escrita, pero choca con una regla de negocio. | Nombre de producto duplicado, categoría con productos asociados, producto desactivado en un pedido o contraseña inicial pendiente. |
 | `500` | `Internal Server Error` | Error inesperado del backend. Normalmente significa que algo no está controlado todavía en el código. | Error de servidor, configuración incorrecta o excepción no manejada. |
 
-### Documentación API
+## Documentación API
 
 Se puede consultar la lista completa de los endpoins en los siguientes enlaces:
 
-**Documentación API**
+**SWAGGER**:
 http://localhost:8080/swagger-ui/index.html
 
-**JSON**
+**JSON**:
 http://localhost:8080/v3/api-docs
 
-**NOTA:** Para visualizar estos datos el servicio backend debe estar activo
+**NOTA:** Para visualizar estos datos el servicio backend debe estar activo.
 
