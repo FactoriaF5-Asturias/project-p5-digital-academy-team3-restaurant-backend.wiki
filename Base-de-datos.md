@@ -170,13 +170,13 @@ erDiagram
 
 **Flyway**
 ### ¿Por que?
-Básicamente es una dependencia que nos permite gestionar las tablas mediante migraciones (pequeños bloques de código SQL con inserciones atómicas) y así poder tenerla versionada y fácilmente accesible.
+Básicamente es una dependencia que nos permite gestionar las tablas mediante migraciones (pequeños bloques de código SQL con inserciones atómicas) y así poder tenerla versionada y fácilmente accesible, mejorando su rendimiento y escalabilidad.
 
 Un inconveniente que encontramos en el desarrollo del proyecto fué que si queríamos realizar una modificación de las migraciones ya existentes estabas obligado a realizar una migración nueva, ya que las migraciones que ya han sido aplicadas, no pueden ser modificadas.
 
-Esto sucede porque cuando inicializas la base de datos, y Maven lee las migraciones y las valida con JpaHibernate, se genera una tabla interna en la DB con un historial donde guarda toda la información de las migraciones. Si estas no coinciden, saltará un error que no te permitirá seguir trabajando con la base de datos.
+Esto sucede porque cuando inicializas la base de datos, y Maven lee las migraciones y las valida con JpaHibernate, se genera una tabla interna en la DB con un historial donde guarda toda la información de las migraciones llamadaflyway_schema_history. Si estas no coinciden, saltará un error que no te permitirá seguir trabajando con la base de datos.
 
 ### ¿Como lo solucionamos?
-Una solución muy limpia que nos permitió no solo solucionar el problema, sino además poder comprimir las migraciones y poder editar las existentes sobre la marcha fué la implementación de `Docker` al proyecto.
+Una solución muy limpia que nos permitió no solo solucionar el problema, sino además poder comprimir las migraciones y poder editar las existentes sobre la marcha fué la implementación de [Docker](Docker.md#índice-docker) el proyecto.
 
 Gracias a esta herramienta, no solo pudimos automatizar el arranque y cierre de la base de datos junto al servicio de backend, pudimos (en desarrollo, no en producción) borrar el volumen del contenedor (lo que equivaldría a borrar la base de datos), pudiendo así poder trabajar con las migraciones de una forma mucho mas cómoda y dinámica.
