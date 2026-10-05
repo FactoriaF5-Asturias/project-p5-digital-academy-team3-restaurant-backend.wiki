@@ -4,9 +4,6 @@
 
 Decidimos optar por usar un token para la autenticación y autorización en la página. 
 
-
-
-
 ### Dependencias utilizada
 
 **JJWT**
