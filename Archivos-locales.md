@@ -1,6 +1,10 @@
 # Preparación de entorno
 
-Para que el servicio te arranque, te dejo una serie de pasos a seguir 
+Para que el servicio te arranque, te dejo una serie de pasos a seguir.
+
+**Así se debe de ver tu proyecto post instrucciones**
+
+![Ficheros locales](./images/Ficheros-locales.png)
 
 ## Ficheros locales - Variables de Entorno.
 En la raiz del proyectom, crea el fichero `.env`
@@ -12,6 +16,22 @@ SPRING_PROFILES_ACTIVE=prod
 DATABASE_URL=jdbc:postgresql://localhost:5432/giacobello
 ```
 **NOTA:** Recuerda cambiar usuario y contraseña para usar la que quieras, eso va a tu gusto.
+
+### Clave JWT - Seguridad
+Inserta este comando en una terminal bash.
+
+```bash
+key="$(openssl rand -base64 64)"
+if grep -q '^JWT_KEY=' .env; then
+  sed -i "s|^JWT_KEY=.*|JWT_KEY=$key|" .env
+else
+  printf '\nJWT_KEY=%s\n' "$key" >> .env
+fi
+```
+
+Esto generará en tu fichero .env una clave de seguridad cifrada en base64
+
+**OJO:** A veces la crea en 2 líneas de código en vez de 1, asegúrate de que todo está en la misma línea.
 
 ## Ficheros locales - vscode/
 Para generar esta carpeta, sigue los siguientes pasos:
@@ -86,18 +106,3 @@ Inserta este bloque de código
     ]
 }
 ```
-### Clave JWT - Seguridad
-Inserta este comando en una terminal bash.
-
-```bash
-key="$(openssl rand -base64 64)"
-if grep -q '^JWT_KEY=' .env; then
-  sed -i "s|^JWT_KEY=.*|JWT_KEY=$key|" .env
-else
-  printf '\nJWT_KEY=%s\n' "$key" >> .env
-fi
-```
-
-Esto generará en tu fichero .env una clave de seguridad cifrada en base64
-
-**OJO:** A veces la crea en 2 líneas de código en vez de 1, asegúrate de que todo está en la misma línea.

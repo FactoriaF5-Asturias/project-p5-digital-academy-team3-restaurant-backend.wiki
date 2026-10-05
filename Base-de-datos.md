@@ -1,5 +1,10 @@
 # Base de datos
 
+ - [Modelo Entidad-Relación](#modelo-entidad-relación)
+ - [Tablas](#tablas)
+ - [Diagrama Patas de Gallo](#diagrama-patas-de-gallo)
+ - [Dependencias](#dependencia-utilizada)
+
 ### Modelo Entidad-Relación
 USERS_AUTH 1:1 USERS_DETAILS
 USERS_ROLE 1:N USERS_DETAILS

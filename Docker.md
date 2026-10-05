@@ -18,14 +18,17 @@ Si Run Java no nos funciona, realizaremos el siguiente workflow.
 ```bash
 docker compose up -d #Esto inicializa el contenedor, deben salir 3 nodos, Container, Volume y Network
 ```
+
+![Docker Arranque](./images/docker-up.png)
+
 **NOTA: ** Revisa que el estado del contenedor es healthy
 ```bash
 docker ps  #Lista de contenedores activos, debe salir el que está configurado en el docker-compose.yaml
 ```
-Si tiene otro tipo de estado, no te va a funcionar.
 
-Luego ejecutarás el comando de arranque del sistema (Lo encontrarás en endpoints.md)
-Con esto ya tendrás ambos servicios activos.
+![Docker estado](./images/docker-ps.png)
+
+Si tiene otro tipo de estado, no te va a funcionar.
 
 ### Cerrar servicio
 
@@ -35,53 +38,27 @@ Con permanencia de datos no pre-integrados en migraciones:
 ```bash
 docker compose down  #Te cerrará 2 servicios pero mantendrá el volume
 ```
-Sin permanencia de datos, todos los datos "volátiles" serán borrados al cerrarse el contenedor
+
+![Docker cierre](./images/docker-down.png)
+
+Sin permanencia de datos, todos los datos "volátiles" serán borrados al cerrarse el contenedor 
 ```bash
 docker compose down -v  #Cierra y elimina toda la metadata, te saldrán los 3 servicios cerrados
 ```
-Usa el que mas te convenga.
+**PRECAUCIÓN: BORRARÁS TODOS LOS DATOS QUE HAYAS INTRODUCIDO.**
+
+![Docker eliminacion permamente](./images/docker-down-v.png)
+
+Usa siempre el primero para mantener el volumen, el cuál alberga todos los datos que hayas introducido o modificado.
+
+---
 
 ## Arranque-automático-contenedor
 
-Para lograr esto necesitas:
+Revisa [configuración ficheros locales](https://github.com/FactoriaF5-Asturias/project-p5-digital-academy-team3-restaurant-backend/wiki/Archivos-locales).
 
-1. Tener una carpeta vscode/ con:
-    * launch.json: Opciones de VisualStudioCode > Run > Add Configuration | Esto creará una carpeta .vscode/ con un launch.json
-    * settings.json: `Ctrl + Shift + P` > Preferences: Open Workspace Settings (JSON)
-    * task.json: `Ctrl + Shift + P` > Tasks: Configure Task > create task JSON file from template > others
-
-2. **task.json** - Aqui definimos que queremos que haga Docker, en este caso, arrancar y finalizar junto a Spring
-```java
-{
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Docker: PostgreSQL",
-            "type": "shell",
-            "command": "docker compose up -d",
-            "problemMatcher":[]
-        },
-        {
-            "label": "Docker: PostgreSQL Down",
-            "type": "shell",
-            "command": "docker compose down",
-            "problemMatcher":[]
-        }
-    ]
-}
-```
-3. **launch.json** - Añadimos estas 2 lineas a la aplicación
-```java
-"preLaunchTask": "Docker: PostgreSQL",
-"postDebugTask": "Docker: PostgreSQL Down"
-```
-4. **settings.json** - Si tienes problemas con el compilador de VSCode en target/, prueba a agregar esto
-```java
-{
-    "java.configuration.updateBuildConfiguration": "automatic",
-    "java.autobuild.enabled": false
-}
-```
+`tasks.json`: Aquí se crean los comandos para automatizar el arranque y cierre.  
+`launch.json`: Aquí se insertan las tasks para que se ejecuten.
 
 ## TestContainers
 El objetivo de implementar esto es poder generar un contenedor postgreSQL para ejecutar los test tanto unitarios como integrales que requieran del uso de la base de datos.
