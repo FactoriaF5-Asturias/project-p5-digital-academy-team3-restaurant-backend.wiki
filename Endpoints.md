@@ -36,6 +36,8 @@ En esta documentación se indican las respuestas más habituales de cada endpoin
 
 ## Probar peticiones de endpoints con Postman
 
+**IMPORTANTE:** Arrancar el backend con el boton Run Java desde GiacobelloApplication.java y asegurar que se ha iniciado.
+
 ### Probar autenticación
 
 #### POST /api/v1/auth/token
@@ -109,19 +111,11 @@ responde **409 Conflict** y debe iniciar sesión en `POST /api/v1/auth/token`.
 
 Para probar conexion y peticion a `POST /api/v1/orders`
 
-1. Introducir este comando en terminal bash
-
-```bash
-mvn spring-boot:run \
-  -Dspring-boot.run.profiles=local \
-  -Dspring-boot.run.jvmArguments="-DDATABASE_USERNAME=postgres -DDATABASE_PASSWORD=postgres"
-```
-
-2. Comprobar que el header de peticion contiene:
+1. Comprobar que el header de peticion contiene:
 
 Content-Type: application/json
 
-3. Enviar el body con los siguientes datos:
+2. Enviar el body con los siguientes datos:
 
 ```
 {
@@ -141,11 +135,12 @@ Content-Type: application/json
 }
 ```
 
-4. Respuesta tiene quer ser: 201 ok, significa que el order ha sido creado. Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
+3. Respuesta tiene quer ser: 201 ok, significa que el order ha sido creado. Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
 
 #### PUT /api/v1/orders/{id}/status
 
 1. Insertar id del pedido del que hay qie cambiar el status.
+
 2. Enviar el body con los siguientes datos y eligiendo raw ->JSON:
 
 ```
