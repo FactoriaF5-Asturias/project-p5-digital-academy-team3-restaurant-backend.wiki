@@ -9,6 +9,6 @@ Aquí te explicaremos configuraciones, toma de decisiones e instrucciones y reso
 - [Docker](Docker): PostgreSQL en Docker, arranque desde VS Code, Testcontainers y backend en Docker
 - [Base de datos](Base-de-datos)
 - [Dependencias](Dependencias)
+- [Spring Security](Spring-Security)
 - [Supabase](Supabase): resumen de ventas automático en PDF guardado en Supabase Storage - NO IMPLEMENTADO
-
-
+- [RoadMap](Roadmap): Futuras implementaciones y mejoras aplicables al proyecto.
