@@ -12,7 +12,7 @@ Este inventario recoge las dependencias y herramientas declaradas en el proyecto
 
 ## Ficheros
 
-- **Firebase Admin SDK 9.10.0**: SDK administrativo de Firebase. El proyecto no incluye una dependencia específica de Firebase Storage.
+- ~~**Firebase Admin SDK 9.10.0**: SDK administrativo de Firebase. El proyecto no incluye una dependencia específica de Firebase Storage.~~
 - **Apache PDFBox 3.0.8**: biblioteca para trabajar con documentos PDF.
 
 ## Limpieza de código

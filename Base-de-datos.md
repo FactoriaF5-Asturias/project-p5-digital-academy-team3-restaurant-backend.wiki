@@ -182,6 +182,6 @@ Un inconveniente que encontramos en el desarrollo del proyecto fué que si quer�
 Esto sucede porque cuando inicializas la base de datos, y Maven lee las migraciones y las valida con JpaHibernate, se genera una tabla interna en la DB con un historial donde guarda toda la información de las migraciones llamadaflyway_schema_history. Si estas no coinciden, saltará un error que no te permitirá seguir trabajando con la base de datos.
 
 ### ¿Como lo solucionamos?
-Una solución muy limpia que nos permitió no solo solucionar el problema, sino además poder comprimir las migraciones y poder editar las existentes sobre la marcha fué la implementación de [Docker](Docker.md#índice-docker) el proyecto.
+Una solución muy limpia que nos permitió no solo solucionar el problema, sino además poder comprimir las migraciones y poder editar las existentes sobre la marcha fué la implementación de [Docker](Docker) el proyecto.
 
 Gracias a esta herramienta, no solo pudimos automatizar el arranque y cierre de la base de datos junto al servicio de backend, pudimos (en desarrollo, no en producción) borrar el volumen del contenedor (lo que equivaldría a borrar la base de datos), pudiendo así poder trabajar con las migraciones de una forma mucho mas cómoda y dinámica.

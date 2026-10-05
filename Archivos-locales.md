@@ -42,7 +42,7 @@ Para generar esta carpeta, sigue los siguientes pasos:
 
 Inserta este bloque de código
 
-```
+```json
 {
   "version": "0.2.0",
   "configurations": [
@@ -71,7 +71,7 @@ Inserta este bloque de código
 1. `Ctrl + shift + P`
 2. Preferences: Open Workspace Settings (JSON)
 3. Inserta este bloque de código
-```
+```json
 {
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.autobuild.enabled": true
@@ -87,7 +87,7 @@ Inserta este bloque de código
 4. Others
 5. Inserta este bloque de código
 
-```
+```json
 {
     "version": "2.0.0",
     "tasks": [
