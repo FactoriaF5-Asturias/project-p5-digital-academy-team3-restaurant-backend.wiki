@@ -31,6 +31,7 @@ En esta documentación se indican las respuestas más habituales de cada endpoin
 | GET    | `/api/v1/orders/{id}`              | `KITCHEN`, `ADMIN` | ID de pedido                                                      | `200`: pedido y líneas                                        | `400`, `401`, `403`, `404` |
 | PUT    | `/api/v1/orders/{id}/status`       | `KITCHEN`, `ADMIN` | ID y `statusName`                                                 | `200`: pedido actualizado                                    | `400`, `401`, `403`, `404`, `409` |
 | GET    | `/api/v1/orders/{id}/invoice`      | `KITCHEN`, `ADMIN` | ID de pedido                                                      | `200`: invoice en JSON                                        | `400`, `401`, `403`, `404` |
+| PUT    | `/api/v1/orders/{id}/pay`      | Público  | id del pedido (sin body)                                                        | `200`: Pedido actualizado como pagado                                        | `404`, `409` |
 | GET    | `/api/v1/invoices`                 | `ADMIN`          | —                                                                  | `200`: lista de invoices en JSON; `[]` si está vacía          | `401`, `403`              |
 
 ## Probar peticiones de endpoints con Postman
