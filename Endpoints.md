@@ -31,9 +31,12 @@ En esta documentación se indican las respuestas más habituales de cada endpoin
 | GET    | `/api/v1/orders/{id}`              | `KITCHEN`, `ADMIN` | ID de pedido                                                      | `200`: pedido y líneas                                        | `400`, `401`, `403`, `404` |
 | PUT    | `/api/v1/orders/{id}/status`       | `KITCHEN`, `ADMIN` | ID y `statusName`                                                 | `200`: pedido actualizado                                    | `400`, `401`, `403`, `404`, `409` |
 | GET    | `/api/v1/orders/{id}/invoice`      | `KITCHEN`, `ADMIN` | ID de pedido                                                      | `200`: invoice en JSON                                        | `400`, `401`, `403`, `404` |
+| PUT    | `/api/v1/orders/{id}/pay`      | Público  | id del pedido (sin body)                                                        | `200`: Pedido actualizado como pagado                                        | `404`, `409` |
 | GET    | `/api/v1/invoices`                 | `ADMIN`          | —                                                                  | `200`: lista de invoices en JSON; `[]` si está vacía          | `401`, `403`              |
 
 ## Probar peticiones de endpoints con Postman
+
+**IMPORTANTE:** Arrancar el backend con el boton Run Java desde GiacobelloApplication.java y asegurar que se ha iniciado.
 
 ### Probar autenticación
 
@@ -108,19 +111,11 @@ responde **409 Conflict** y debe iniciar sesión en `POST /api/v1/auth/token`.
 
 Para probar conexion y peticion a `POST /api/v1/orders`
 
-1. Introducir este comando en terminal bash
-
-```bash
-mvn spring-boot:run \
-  -Dspring-boot.run.profiles=local \
-  -Dspring-boot.run.jvmArguments="-DDATABASE_USERNAME=postgres -DDATABASE_PASSWORD=postgres"
-```
-
-2. Comprobar que el header de peticion contiene:
+1. Comprobar que el header de peticion contiene:
 
 Content-Type: application/json
 
-3. Enviar el body con los siguientes datos:
+2. Enviar el body con los siguientes datos:
 
 ```
 {
@@ -140,11 +135,12 @@ Content-Type: application/json
 }
 ```
 
-4. Respuesta tiene quer ser: 201 ok, significa que el order ha sido creado. Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
+3. Respuesta tiene quer ser: 201 ok, significa que el order ha sido creado. Para verlo usar otro endpoint GET api/v1/orders o GET /api/orders/{id}.
 
 #### PUT /api/v1/orders/{id}/status
 
 1. Insertar id del pedido del que hay qie cambiar el status.
+
 2. Enviar el body con los siguientes datos y eligiendo raw ->JSON:
 
 ```
